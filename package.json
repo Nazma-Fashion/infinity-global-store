@@ -1,0 +1,14 @@
+{
+  "name": "nazma-fashion",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "db:create": "wrangler d1 create nazma-fashion-db",
+    "db:migrate": "wrangler d1 migrations apply nazma-fashion-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

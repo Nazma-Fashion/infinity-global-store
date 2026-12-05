@@ -1,0 +1,77 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nazma Fashion Admin</title><style>body{font-family:system-ui,"Noto Sans Bengali",sans-serif;background:#faf6f2;color:#30252a;margin:0}.wrap{max-width:1000px;margin:auto;padding:18px}h1{color:#7d2949}section{background:white;border:1px solid #eaded7;border-radius:12px;padding:16px;margin:14px 0}input,textarea,select{width:100%;padding:10px;margin:5px 0 12px;box-sizing:border-box;border:1px solid #d8c9c0;border-radius:8px}button{padding:9px 13px;border:0;border-radius:8px;background:#7d2949;color:white;margin:3px;cursor:pointer}.row{border-bottom:1px solid #eee;padding:12px 0}.muted{color:#786d65;font-size:13px}.hidden{display:none}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.cols{grid-template-columns:1fr}}</style></head><body><main class="wrap"><h1>নাজমা ফ্যাশন · Admin Panel</h1><section id="login"><h2>Admin Login</h2><input id="pw" type="password" placeholder="Admin password"><button onclick="login()">Login</button><p id="loginmsg"></p></section><div id="app" class="hidden"><section><button onclick="tab('products')">Products</button><button onclick="tab('orders')">Orders</button><button onclick="tab('settings')">Delivery & Tracking</button><button onclick="logout()">Logout</button></section><section id="products"><h2>ডিজাইন যোগ / সম্পাদনা</h2><input type="hidden" id="pid"><label>ডিজাইনের নাম</label><input id="name"><label>বিবরণ</label><textarea id="desc"></textarea><label>একটি নির্দিষ্ট দাম (৳)</label><input id="price" type="number" min="0"><h3>রঙ ও ছবি</h3><div id="colors"></div><input id="cname" placeholder="রঙের নাম"><input id="file" type="file" accept="image/*"><button onclick="addColor()">রঙের ছবি আপলোড</button><p class="muted">প্রতিটি ডিজাইনের সব রঙের জন্য আলাদা ছবি দিন; সব রঙে একই পণ্যমূল্য থাকবে।</p><button onclick="saveProduct()">Save Product</button><button onclick="clearForm()">নতুন ডিজাইন</button><div id="plist"></div></section><section id="orders" class="hidden"><h2>অর্ডারসমূহ</h2><div id="olist"></div></section><section id="settings" class="hidden"><h2>ডেলিভারি চার্জ ও Tracking</h2><label>ঢাকার ভিতরে ডেলিভারি চার্জ</label><input id="dhaka" type="number"><label>ঢাকার বাইরে ডেলিভারি চার্জ</label><input id="outside" type="number"><label>Meta Pixel ID</label><input id="pixel"><p class="muted">CAPI Access Token এখানে লিখবেন না। Cloudflare Worker Secret হিসেবে META_CAPI_TOKEN সেট করুন।</p><button onclick="saveSettings()">Settings Save</button><hr><label>Meta Test Event Code (ঐচ্ছিক)</label><input id="testcode"><button onclick="testEvent()">Test Event পাঠান</button><p id="settingmsg"></p></section></div></main><script>
+let colors=[],all=[];async function api(path,opt={}){let r=await fetch(path,{...opt,headers:{...(opt.headers||{}),...(opt.body instanceof FormData?{}:{'Content-Type':'application/json'})}});let d=await r.json();if(!r.ok)throw Error(d.error||'Request failed');return d}
+async function login(){try{await api('/api/admin/login',{method:'POST',body:JSON.stringify({password:document.querySelector('#pw').value})});document.querySelector('#login').classList.add('hidden');document.querySelector('#app').classList.remove('hidden');await loadProducts()}catch(e){document.querySelector('#loginmsg').textContent=e.message}}
+async function logout(){await api('/api/admin/logout',{method:'POST'});location.reload()}
+function tab(id){['products','orders','settings'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='orders')loadOrders();if(id==='settings')loadSettings()}
+function clearForm(){pid.value='';name.value='';desc.value='';price.value='';colors=[];showColors()}
+function showColors(){document.querySelector('#colors').innerHTML=colors.map((c,i)=>`<div>${c.name} — <a href="${c.url}" target="_blank">ছবি</a> <button onclick="colors.splice(${i},1);showColors()">Remove</button></div>`).join('')}
+
+async function addColor(){
+  try{
+    let f=document.querySelector('#file').files[0];
+    let n=document.querySelector('#cname').value.trim();
+
+    if(!f||!n)return alert('রঙের নাম ও ছবি দিন');
+
+    let fd=new FormData();
+    fd.append('file',f);
+
+    let d=await api('/api/admin/upload',{
+      method:'POST',
+      body:fd
+    });
+
+    if(!d.url)return alert('ছবির লিংক পাওয়া যায়নি');
+
+    colors.push({name:n,url:d.url,key:d.key});
+    document.querySelector('#cname').value='';
+    document.querySelector('#file').value='';
+    showColors();
+
+    alert('ছবি সফলভাবে আপলোড হয়েছে');
+  }catch(e){
+    alert('ছবি আপলোড সমস্যা: '+e.message);
+  }
+}
+
+async function saveProduct(){
+  try{
+    let x={
+      name:document.querySelector('#name').value.trim(),
+      description:document.querySelector('#desc').value,
+      price:Number(document.querySelector('#price').value),
+      colors
+    };
+
+    if(!x.name || !document.querySelector('#price').value.trim()){
+      return alert('নাম ও দাম দিন');
+    }
+
+    if(pid.value){
+      await api('/api/admin/products/'+pid.value,{
+        method:'PUT',
+        body:JSON.stringify(x)
+      });
+    }else{
+      await api('/api/admin/products',{
+        method:'POST',
+        body:JSON.stringify(x)
+      });
+    }
+
+    clearForm();
+    await loadProducts();
+    alert('সংরক্ষণ হয়েছে');
+  }catch(e){
+    alert(e.message);
+  }
+}
+async function loadProducts(){let d=await api('/api/admin/products');all=d.products;plist.innerHTML=all.map(p=>`<div class="row"><b>${p.name}</b> · ৳${p.price}<div class="muted">${p.colors.length}টি রঙ</div><button onclick="edit(${p.id})">Edit</button><button onclick="del(${p.id})">Delete</button></div>`).join('')}
+function edit(id){let p=all.find(x=>x.id===id);pid.value=p.id;name.value=p.name;desc.value=p.description;price.value=p.price;colors=p.colors;showColors();tab('products');window.scrollTo(0,0)}
+async function del(id){if(confirm('এই ডিজাইন মুছে ফেলবেন?')){await api('/api/admin/products/'+id,{method:'DELETE'});loadProducts()}}
+async function loadOrders(){let d=await api('/api/admin/orders');olist.innerHTML=d.orders.map(o=>`<div class="row"><b>অর্ডার #${o.id}</b> · ${o.customer_name} · ${o.mobile}<p>${o.address} (${o.zone==='dhaka'?'ঢাকার ভিতরে':'ঢাকার বাইরে'})</p><p>${o.items.map(i=>`${i.name} / ${i.color} ×${i.quantity}`).join('<br>')}</p><b>মোট ৳${o.total}</b> · ডেলিভারি ৳${o.delivery_charge}<p>স্ট্যাটাস: <select id="s${o.id}">${['new','confirmed','processing','shipped','delivered','cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select><button onclick="status(${o.id})">Update</button></p></div>`).join('')||'এখনো কোনো অর্ডার নেই'}
+async function status(id){await api('/api/admin/orders/'+id,{method:'PUT',body:JSON.stringify({status:document.querySelector('#s'+id).value})});alert('Status updated')}
+async function loadSettings(){let d=await api('/api/admin/settings');dhaka.value=d.delivery_dhaka;outside.value=d.delivery_outside;pixel.value=d.pixel_id}
+async function saveSettings(){await api('/api/admin/settings',{method:'PUT',body:JSON.stringify({delivery_dhaka:dhaka.value,delivery_outside:outside.value,pixel_id:pixel.value})});settingmsg.textContent='সেটিংস সংরক্ষণ হয়েছে'}
+async function testEvent(){try{let d=await api('/api/admin/test-event',{method:'POST',body:JSON.stringify({test_event_code:testcode.value})});settingmsg.textContent=d.message}catch(e){settingmsg.textContent=e.message}}
+</script></body></html>
