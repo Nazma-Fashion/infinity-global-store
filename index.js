@@ -371,7 +371,7 @@ export default {
       }
 
       if (env.ASSETS) return env.ASSETS.fetch(req);
-      return new Response("Nazma Fashion");
+     return new Response("Infinity Global Store");
     } catch (e) {
       console.error(e);
       return j({ error: e.message || "Server error" }, 500);
