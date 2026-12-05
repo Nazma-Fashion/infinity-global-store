@@ -10,5 +10,5 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "infinity-global-store-db"
-database_id = "ec966446-4728-4ad4-84fe-9ff4e5caf287"
+database_id = "54342b5d-12d7-40a8-acc2-9974c1e50c5d"
 migrations_dir = "migrations"
