@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>নাজমা ফ্যাশন</title>
+<title>Infinity Global Store</title>
 <style>
 :root{--ink:#29231f;--muted:#786d65;--brand:#7d2949;--cream:#fffaf5;--line:#eee2da}
 *{box-sizing:border-box}
@@ -108,8 +108,8 @@ footer{text-align:center;padding:22px;color:var(--muted)}
 </head>
 <body>
 <header>
- <h1>নাজমা ফ্যাশন</h1>
- <p>আপনার পছন্দের পোশাক, আপনার পছন্দের রঙে</p>
+ <h1>Infinity Global Store</h1>
+ <p>আপনার পছন্দের গ্যাজেট, আপনার পছন্দের রঙে</p>
  <div class="header-actions">
   <a class="whatsapp-link" href="https://wa.me/8801619483902" target="_blank" rel="noopener">WhatsApp: 01619483902</a>
   <a class="order-link" href="#checkout" onclick="document.querySelector('#checkout').scrollIntoView({behavior:'smooth'});return false">অর্ডার করুন</a>
@@ -117,7 +117,7 @@ footer{text-align:center;padding:22px;color:var(--muted)}
 </header>
 <main class="wrap">
  <div class="bar">
-  <div><h2>আমাদের কালেকশন</h2><span class="muted">পছন্দের ডিজাইন ও রং বেছে নিন</span></div>
+  <div><h2>আমাদের কালেকশন</h2><span class="muted">পছন্দের টর্চ লাইট ও রং বেছে নিন</span></div>
   <button onclick="document.querySelector('#checkout').scrollIntoView({behavior:'smooth'})">কার্ট (<span id="count">0</span>)</button>
  </div>
  <div id="products" class="grid"></div>
@@ -136,7 +136,7 @@ footer{text-align:center;padding:22px;color:var(--muted)}
   <div id="msg" class="notice hide"></div>
  </section>
 </main>
-<footer>নাজমা ফ্যাশন · অনলাইন কালেকশন</footer>
+<footer>Infinity Global Store · Online Store</footer>
 
 <script>
 let products=[],cart=[],cfg={};
@@ -190,11 +190,11 @@ function render(){
     <img class="photo" id="img${esc(p.id)}"
      src="${esc(cs[0]?.url||'')}" alt="${esc(p.name)}">
 
-    <div class="thumbnails" aria-label="ছবির রং নির্বাচন">
+    <div class="thumbnails" aria-label="নির্বাচন করুন">
      ${cs.map((c,i)=>`
       <button type="button" class="thumb"
        title="${esc(c.name)}"
-       aria-label="${esc(c.name)} রং সিলেক্ট করুন"
+       aria-label="${esc(c.name)} পছন্দের পণ্যং সিলেক্ট করুন"
        onclick="toggleColor('${esc(p.id)}',${i})">
        <img src="${esc(c.url||'')}" alt="${esc(c.name)}">
       </button>
@@ -207,7 +207,7 @@ function render(){
     <p class="muted">${esc(p.description||'')}</p>
     <div class="price">${money(p.price)}</div>
 
-    <p class="muted">পছন্দের রঙে ক্লিক করে সিলেক্ট করুন:</p>
+    <p class="muted">পছন্দের পণ্য ক্লিক করে সিলেক্ট করুন:</p>
 
     <div class="colors">
      ${cs.map((c,i)=>`
@@ -361,7 +361,7 @@ function draw(){
     </span>
    </div>
   `).join('')||
-  '<p class="muted">কার্ট খালি। পছন্দের রঙে ক্লিক করে কার্টে যোগ করুন।</p>';
+  '<p class="muted">কার্ট খালি। পছন্দের পণ্য ক্লিক করে কার্টে যোগ করুন।</p>';
 
  document.querySelector('#cart').insertAdjacentHTML('beforeend',`
   <p><b>পণ্যের মোট: ${money(subtotal())}</b></p>
@@ -419,7 +419,7 @@ function showThankYou(payload,d,orderedItems){
     <p class="success-total">সর্বমোট: ${money(d.total)}</p>
    </div>
 
-   <p><b>নাজমা ফ্যাশনের সঙ্গে থাকার জন্য ধন্যবাদ ❤️</b></p>
+   <p><b>Infinity Global Store-এর সঙ্গে থাকার জন্য ধন্যবাদ ❤️ </b></p>
    <a class="success-home" href="/" onclick="location.reload();return false">
     হোম পেজে ফিরে যান
    </a>
